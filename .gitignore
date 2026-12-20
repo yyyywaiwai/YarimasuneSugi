@@ -1,0 +1,12 @@
+.theos/
+packages/
+scratch/
+.yomiyasu/
+AGENTS.md
+.DS_Store
+__pycache__/
+*.deb
+*.mp4
+*.mov
+*.webm
+*.mkv

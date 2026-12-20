@@ -1,0 +1,10 @@
+Package: com.yyyywaiwai.yarimasunesugi
+Name: YarimasuneSugi
+Version: 0.1.0
+Architecture: iphoneos-arm64
+Description: Plays any video on the Home Screen as a full-screen mosaic of your app icons, picking the icon whose color best matches each pixel. Triggered by a 10-second long press on an empty area.
+Maintainer: yyyywaiwai
+Author: yyyywaiwai
+Section: Tweaks
+Depends: mobilesubstrate (>= 0.9.5000), preferenceloader, firmware (>= 15.0)
+Conflicts: com.yyyywaiwai.badapplesb
