@@ -1,6 +1,8 @@
 #import <CoreFoundation/CoreFoundation.h>
 #import <Foundation/Foundation.h>
+#import <dlfcn.h>
 #import <math.h>
+#import <string.h>
 
 #define YS_PREFS_DOMAIN @"com.yyyywaiwai.yarimasunesugi"
 #define YS_PREFS_CHANGED_NOTIFICATION CFSTR("com.yyyywaiwai.yarimasunesugi/ReloadPrefs")
@@ -20,6 +22,67 @@
 
 // Videos the user adds from Settings (or drops in with a file manager).
 #define YS_USER_VIDEO_DIR @"/var/mobile/Library/YarimasuneSugi/Videos"
+#define YS_PREFS_BUNDLE_SUBPATH @"Library/PreferenceBundles/YarimasuneSugiPrefs.bundle"
+
+static inline NSBundle *YSPreferencesBundle(void) {
+    static NSBundle *bundle;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        NSMutableArray<NSString *> *candidates = [NSMutableArray array];
+        Dl_info info;
+        if (dladdr((const void *)&YSPreferencesBundle, &info) && info.dli_fname) {
+            NSString *imagePath = [[NSFileManager.defaultManager stringWithFileSystemRepresentation:info.dli_fname
+                                                                                             length:strlen(info.dli_fname)]
+                stringByResolvingSymlinksInPath];
+            NSString *dir = imagePath.stringByDeletingLastPathComponent;
+            if ([dir.pathExtension isEqualToString:@"bundle"]) {
+                [candidates addObject:dir];
+            }
+            NSString *jbRoot = dir.stringByDeletingLastPathComponent
+                                   .stringByDeletingLastPathComponent
+                                   .stringByDeletingLastPathComponent;
+            if (jbRoot.length) {
+                [candidates addObject:[jbRoot stringByAppendingPathComponent:YS_PREFS_BUNDLE_SUBPATH]];
+            }
+        }
+        [candidates addObject:[@"/var/jb" stringByAppendingPathComponent:YS_PREFS_BUNDLE_SUBPATH]];
+        [candidates addObject:[@"/" stringByAppendingPathComponent:YS_PREFS_BUNDLE_SUBPATH]];
+        for (NSString *path in candidates) {
+            NSBundle *candidate = [NSBundle bundleWithPath:path];
+            if (candidate) {
+                bundle = candidate;
+                break;
+            }
+        }
+    });
+    return bundle;
+}
+
+static inline NSBundle *YSLocalizationBundle(void) {
+    static NSBundle *localizedBundle;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        NSBundle *prefsBundle = YSPreferencesBundle();
+        if (!prefsBundle) {
+            return;
+        }
+        NSArray<NSString *> *preferred = [NSBundle preferredLocalizationsFromArray:@[@"en", @"ja"]
+                                                                    forPreferences:NSLocale.preferredLanguages];
+        NSString *lang = [preferred.firstObject hasPrefix:@"ja"] ? @"ja" : @"en";
+        NSString *lprojPath = [prefsBundle pathForResource:lang ofType:@"lproj"];
+        localizedBundle = (lprojPath ? [NSBundle bundleWithPath:lprojPath] : nil) ?: prefsBundle;
+    });
+    return localizedBundle;
+}
+
+static inline NSString *YSLocalizedTableString(NSString *key, NSString *table) {
+    NSBundle *bundle = YSLocalizationBundle();
+    return bundle ? [bundle localizedStringForKey:key value:key table:table] : key;
+}
+
+static inline NSString *YSLocalizedString(NSString *key) {
+    return YSLocalizedTableString(key, @"Localizable");
+}
 
 typedef NS_ENUM(NSInteger, YSOrientationMode) {
     YSOrientationModeAuto = 0,

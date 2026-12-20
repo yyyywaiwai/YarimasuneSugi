@@ -84,7 +84,7 @@ static const CGFloat kYSSamplesPerCell = 4.0;
     [_stageView.layer addSublayer:_gridLayer];
 
     _hintLabel = [[UILabel alloc] initWithFrame:CGRectZero];
-    _hintLabel.text = @"ダブルタップで終了";
+    _hintLabel.text = YSLocalizedString(@"Double-tap to exit");
     _hintLabel.font = [UIFont systemFontOfSize:12.0 weight:UIFontWeightMedium];
     _hintLabel.textColor = [UIColor colorWithWhite:1.0 alpha:0.88];
     _hintLabel.backgroundColor = [UIColor colorWithWhite:0.0 alpha:0.55];
@@ -163,8 +163,9 @@ static const CGFloat kYSSamplesPerCell = 4.0;
         _mapHeight = 0;
     }
 
-    CGFloat hintW = 148.0;
     CGFloat hintH = 26.0;
+    CGSize hintTextSize = [_hintLabel sizeThatFits:CGSizeMake(MAX(stageW - 32.0, 0.0), hintH)];
+    CGFloat hintW = MIN(MAX(ceil(hintTextSize.width) + 28.0, 148.0), MAX(stageW - 32.0, 0.0));
     _hintLabel.frame = CGRectMake((stageW - hintW) * 0.5, stageH - MAX(bottomSafe, 10.0) - hintH - 4.0, hintW, hintH);
 }
 

@@ -142,20 +142,20 @@ static void YSPreferencesChangedCallback(CFNotificationCenterRef center,
 
     NSURL *videoURL = [self selectedVideoURL];
     if (!videoURL) {
-        [_bridge showErrorMessage:@"再生する動画がありません。\n設定アプリの「YarimasuneSugi」から\n動画を追加してください。"];
+        [_bridge showErrorMessage:YSLocalizedString(@"No videos to play.\nAdd a video in Settings → YarimasuneSugi.")];
         return;
     }
 
     YSVideoTrackSpec *trackSpec = [YSVideoTrackSpec specWithURL:videoURL];
     if (!trackSpec) {
-        [_bridge showErrorMessage:[NSString stringWithFormat:@"動画「%@」を読み込めませんでした。", videoURL.lastPathComponent]];
+        [_bridge showErrorMessage:[NSString stringWithFormat:YSLocalizedString(@"Could not load video “%@”."), videoURL.lastPathComponent]];
         return;
     }
 
     NSArray<UIImage *> *iconImages = [[YSIconLibrary sharedLibrary] iconImagesWithIconManager:_bridge.iconManager
                                                                               homeScreenOwner:_bridge.homeScreenOwner];
     if (iconImages.count == 0) {
-        [_bridge showErrorMessage:@"アプリのアイコンを取得できませんでした。"];
+        [_bridge showErrorMessage:YSLocalizedString(@"Could not load app icons.")];
         return;
     }
 
@@ -198,7 +198,7 @@ static void YSPreferencesChangedCallback(CFNotificationCenterRef center,
         }
         [strongSelf stopPlaybackAnimated:YES];
         if (failed) {
-            [strongSelf->_bridge showErrorMessage:[NSString stringWithFormat:@"動画「%@」の再生中にエラーが発生しました。", videoName]];
+            [strongSelf->_bridge showErrorMessage:[NSString stringWithFormat:YSLocalizedString(@"An error occurred while playing “%@”."), videoName]];
         }
     }];
     _videoSession = session;

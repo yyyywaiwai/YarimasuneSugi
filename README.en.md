@@ -10,32 +10,32 @@ Like BadAppleSB, playback starts when you long-press an empty area of the Home S
 
 Home Screen and App Library icons are collected from `SBHIconManager`. Hidden system apps that do not appear on the Home Screen (such as Print Center, Feedback, and Field Test) are enumerated via `SBApplicationController` and `LSApplicationWorkspace`, with icons loaded through `+[UIImage _applicationIconImageForBundleIdentifier:format:scale:]`. Icons matching LaunchServices' generic placeholder, nearly transparent icons, and solid-color blank icons are excluded, and duplicate icon artwork shared across multiple apps is deduplicated. The resulting icon set is cached while SpringBoard is running.
 
-At the start of playback, the tweak computes each icon's average color (in Oklab) and color variance to build a 5-bit-per-channel RGB lookup table. When `明るさを再現` (Brightness Reproduction) is on, 6 opacity levels per icon are included as candidates so dark areas are shown with translucent icons. If the difference from the previous frame's icon is negligible, the cell is left unchanged to suppress flicker. Each lookup table entry holds the 8 closest icons, and setting `同じアイコンの隣接` (Same-Icon Adjacency) below 100% penalizes candidates that match orthogonal neighbors so adjacent cells prefer different icons.
+At the start of playback, the tweak computes each icon's average color (in Oklab) and color variance to build a 5-bit-per-channel RGB lookup table. When `Brightness Reproduction` is on, 6 opacity levels per icon are included as candidates so dark areas are shown with translucent icons. If the difference from the previous frame's icon is negligible, the cell is left unchanged to suppress flicker. Each lookup table entry holds the 8 closest icons, and setting `Same-Icon Adjacency` below 100% penalizes candidates that match orthogonal neighbors so adjacent cells prefer different icons.
 
 Videos are played with audio using `AVPlayer`, and downscaled BGRA frames are retrieved from `AVPlayerItemVideoOutput`. On each `CADisplayLink` tick, the tweak computes the average color of every cell and updates only the `CALayer` instances that changed. The video track's `preferredTransform` (such as portrait recording rotation) is applied.
 
-Square cells tile the screen, and the number of cells along the longer screen edge is configurable. Video frames are scaled with Aspect Fill, cropping any overflow. When `向き` (Orientation) is set to `自動` (Auto), landscape videos rotate so the top edge of the device (notch side) is on the left, while portrait videos play upright. Home Screen icons, the Dock, and the status bar are hidden during playback.
+Square cells tile the screen, and the number of cells along the longer screen edge is configurable. Video frames are scaled with Aspect Fill, cropping any overflow. When `Orientation` is set to `Auto`, landscape videos rotate so the top edge of the device (notch side) is on the left, while portrait videos play upright. Home Screen icons, the Dock, and the status bar are hidden during playback.
 
 Playback stops and restores the Home Screen on a double tap, screen lock, Cover Sheet presentation, navigation away from the Home Screen, or reaching the end of the video.
 
 ## Settings
 
-Configure the tweak under **YarimasuneSugi** in the Settings app (on-device labels are in Japanese). Toggling `有効` (Enabled) takes effect immediately; other settings apply on the next playback.
+Configure the tweak under **YarimasuneSugi** in the Settings app (localized in English and Japanese, defaulting to English). Toggling `Enabled` takes effect immediately; other settings apply on the next playback.
 
 | Setting | Description |
 |---|---|
-| `有効` (Enabled) | When turned off, long-pressing will not start playback |
-| `再生する動画` (Video) | Choose from added videos. If unset or if the chosen file was removed, the first video in the folder plays |
-| `ファイルから動画を追加…` / `写真から動画を追加…` (Add from Files / Photos) | Copies the selected video into `/var/mobile/Library/YarimasuneSugi/Videos` and sets it as the active video |
-| `選択中の動画を削除` (Delete Selected Video) | Deletes the currently selected video from the folder |
-| `アイコンの細かさ` (Icon Density) | Number of icons along the longer screen edge: `粗い` Coarse (40) / `標準` Standard (56) / `細かい` Fine (72) / `極細` Ultra-fine (96) |
-| `同じアイコンの隣接` (Same-Icon Adjacency) | How much identical icons are allowed next to each other (0–100%, in 5% steps). 100% prioritizes closest color; lower values trade slight color accuracy to pick a different icon from neighbors |
-| `向き` (Orientation) | `自動` (Auto) / `縦` (Portrait) / `横` (Landscape) |
-| `明るさを再現` (Brightness Reproduction) | Displays icons with lower opacity in dark areas |
+| `Enabled` | When turned off, long-pressing will not start playback |
+| `Video to Play` | Choose from added videos. If unset or if the chosen file was removed, the first video in the folder plays |
+| `Add Video from Files…` / `Add Video from Photos…` | Copies the selected video into `/var/mobile/Library/YarimasuneSugi/Videos` and sets it as the active video |
+| `Delete Selected Video` | Deletes the currently selected video from the folder |
+| `Icon Density` | Number of icons along the longer screen edge: `Coarse` (40) / `Standard` (56) / `Fine` (72) / `Ultra-Fine` (96) |
+| `Same-Icon Adjacency` | How much identical icons are allowed next to each other (0–100%, in 5% steps). 100% prioritizes closest color; lower values trade slight color accuracy to pick a different icon from neighbors |
+| `Orientation` | `Auto` / `Portrait` / `Landscape` |
+| `Brightness Reproduction` | Displays icons with lower opacity in dark areas |
 
 You can also place video files (`mp4` / `m4v` / `mov` / `3gp`) directly into `/var/mobile/Library/YarimasuneSugi/Videos` using a file manager.
 
-Long-pressing when no videos have been added shows an error message (`再生する動画がありません`) in the center of the Home Screen instead of starting playback. An error message is also shown if the video cannot be read or if no app icons can be collected.
+Long-pressing when no videos have been added shows an error message (`No videos to play`) in the center of the Home Screen instead of starting playback. An error message is also shown if the video cannot be read or if no app icons can be collected.
 
 ## Tested Environment
 
@@ -83,3 +83,7 @@ sbreload
 ## Notes
 
 On iOS versions other than 17.0 or on other jailbreak environments, differences in private SpringBoard classes may prevent the tweak from working. Audio plays according to the device's current volume level, so check your volume before triggering playback. Videos imported from Photos are copied into the tweak's directory, so longer videos consume additional storage.
+
+## License
+
+[MIT License](LICENSE)

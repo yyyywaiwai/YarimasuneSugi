@@ -50,6 +50,29 @@ static NSString *const kYSDeleteVideoSpecifierID = @"DeleteVideo";
         BOOL hasVideos = names.count > 0;
         NSMutableArray *loaded = [self loadSpecifiersFromPlistName:@"Root" target:self];
         for (PSSpecifier *spec in loaded) {
+            if (spec.name.length) {
+                spec.name = YSLocalizedTableString(spec.name, @"Root");
+            }
+            NSString *footer = [spec propertyForKey:PSFooterTextGroupKey];
+            if (footer.length) {
+                [spec setProperty:YSLocalizedTableString(footer, @"Root") forKey:PSFooterTextGroupKey];
+            }
+            if (spec.titleDictionary.count) {
+                NSMutableDictionary *titles = [NSMutableDictionary dictionaryWithCapacity:spec.titleDictionary.count];
+                for (id valueKey in spec.titleDictionary) {
+                    id title = spec.titleDictionary[valueKey];
+                    titles[valueKey] = [title isKindOfClass:NSString.class] ? YSLocalizedTableString(title, @"Root") : title;
+                }
+                spec.titleDictionary = titles;
+            }
+            if (spec.shortTitleDictionary.count) {
+                NSMutableDictionary *shortTitles = [NSMutableDictionary dictionaryWithCapacity:spec.shortTitleDictionary.count];
+                for (id valueKey in spec.shortTitleDictionary) {
+                    id title = spec.shortTitleDictionary[valueKey];
+                    shortTitles[valueKey] = [title isKindOfClass:NSString.class] ? YSLocalizedTableString(title, @"Root") : title;
+                }
+                spec.shortTitleDictionary = shortTitles;
+            }
             NSString *identifier = [spec propertyForKey:@"id"];
             if ([identifier isEqualToString:kYSVideoPickerSpecifierID] ||
                 [identifier isEqualToString:kYSDeleteVideoSpecifierID]) {
@@ -71,7 +94,7 @@ static NSString *const kYSDeleteVideoSpecifierID = @"DeleteVideo";
 
 - (NSArray *)videoTitles {
     NSArray<NSString *> *names = YSUserVideoNames();
-    return names.count ? names : @[@"動画がありません"];
+    return names.count ? names : @[YSLocalizedString(@"No Videos")];
 }
 
 - (NSString *)selectedVideoName {
@@ -140,12 +163,13 @@ static NSString *const kYSDeleteVideoSpecifierID = @"DeleteVideo";
     }
     if (![provider hasItemConformingToTypeIdentifier:UTTypeMovie.identifier]) {
         [picker dismissViewControllerAnimated:YES completion:^{
-            [self showAlertWithTitle:@"動画を追加できませんでした" message:@"対応していない形式の項目です。"];
+            [self showAlertWithTitle:YSLocalizedString(@"Could Not Add Video")
+                             message:YSLocalizedString(@"The selected item is in an unsupported format.")];
         }];
         return;
     }
 
-    UIAlertController *progress = [UIAlertController alertControllerWithTitle:@"読み込み中…"
+    UIAlertController *progress = [UIAlertController alertControllerWithTitle:YSLocalizedString(@"Loading…")
                                                                       message:nil
                                                                preferredStyle:UIAlertControllerStyleAlert];
     NSString *suggested = [provider.suggestedName copy];
@@ -213,11 +237,12 @@ static NSString *const kYSDeleteVideoSpecifierID = @"DeleteVideo";
 
 - (void)finishImportWithName:(NSString *)name error:(NSError *)error {
     if (!name) {
-        [self showAlertWithTitle:@"動画を追加できませんでした" message:error.localizedDescription];
+        [self showAlertWithTitle:YSLocalizedString(@"Could Not Add Video") message:error.localizedDescription];
         return;
     }
     [self selectVideoNamed:name];
-    [self showAlertWithTitle:@"動画を追加しました" message:[NSString stringWithFormat:@"「%@」を再生する動画に設定しました。", name]];
+    [self showAlertWithTitle:YSLocalizedString(@"Video Added")
+                     message:[NSString stringWithFormat:YSLocalizedString(@"“%@” has been set as the video to play."), name]];
 }
 
 #pragma mark - Delete
@@ -225,15 +250,16 @@ static NSString *const kYSDeleteVideoSpecifierID = @"DeleteVideo";
 - (void)deleteSelectedVideo {
     NSString *name = [self selectedVideoName];
     if (!name.length) {
-        [self showAlertWithTitle:@"削除できません" message:@"削除する動画がありません。"];
+        [self showAlertWithTitle:YSLocalizedString(@"Cannot Delete Video")
+                         message:YSLocalizedString(@"There is no video to delete.")];
         return;
     }
     __weak typeof(self) weakSelf = self;
-    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"動画を削除しますか？"
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:YSLocalizedString(@"Delete Video?")
                                                                    message:name
                                                             preferredStyle:UIAlertControllerStyleAlert];
-    [alert addAction:[UIAlertAction actionWithTitle:@"キャンセル" style:UIAlertActionStyleCancel handler:nil]];
-    [alert addAction:[UIAlertAction actionWithTitle:@"削除" style:UIAlertActionStyleDestructive handler:^(UIAlertAction *action) {
+    [alert addAction:[UIAlertAction actionWithTitle:YSLocalizedString(@"Cancel") style:UIAlertActionStyleCancel handler:nil]];
+    [alert addAction:[UIAlertAction actionWithTitle:YSLocalizedString(@"Delete") style:UIAlertActionStyleDestructive handler:^(UIAlertAction *action) {
         __strong typeof(weakSelf) strongSelf = weakSelf;
         if (!strongSelf) {
             return;
@@ -241,7 +267,7 @@ static NSString *const kYSDeleteVideoSpecifierID = @"DeleteVideo";
         NSString *path = [YS_USER_VIDEO_DIR stringByAppendingPathComponent:name.lastPathComponent];
         NSError *error = nil;
         if ([NSFileManager.defaultManager fileExistsAtPath:path] && ![NSFileManager.defaultManager removeItemAtPath:path error:&error]) {
-            [strongSelf showAlertWithTitle:@"削除できませんでした" message:error.localizedDescription];
+            [strongSelf showAlertWithTitle:YSLocalizedString(@"Could Not Delete Video") message:error.localizedDescription];
             return;
         }
         [strongSelf selectVideoNamed:@""];
@@ -251,7 +277,7 @@ static NSString *const kYSDeleteVideoSpecifierID = @"DeleteVideo";
 
 - (void)showAlertWithTitle:(NSString *)title message:(NSString *)message {
     UIAlertController *alert = [UIAlertController alertControllerWithTitle:title message:message preferredStyle:UIAlertControllerStyleAlert];
-    [alert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
+    [alert addAction:[UIAlertAction actionWithTitle:YSLocalizedString(@"OK") style:UIAlertActionStyleDefault handler:nil]];
     [self presentWhenIdle:alert];
 }
 
