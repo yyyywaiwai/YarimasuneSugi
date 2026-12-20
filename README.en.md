@@ -45,11 +45,18 @@ Package dependencies are `mobilesubstrate (>= 0.9.5000)`, `preferenceloader`, an
 
 Because this tweak shares the same activation gesture as BadAppleSB, `com.yyyywaiwai.badapplesb` is listed under `Conflicts`. Install only one of the two tweaks at a time.
 
-## Build and Installation
+## Installation
+
+Add the repository `https://repo.yyyywaiwai.com/` to Sileo or Zebra and install YarimasuneSugi from it. Future updates are delivered through the package manager as well:
+
+- On the device, open [repo.yyyywaiwai.com](https://repo.yyyywaiwai.com/) and tap **Add to Sileo**. For Zebra, choose **Add to Zebra** from the ▼ next to it.
+- Or open the Sources tab in Sileo or Zebra, tap **+**, and enter `https://repo.yyyywaiwai.com/`.
+
+No video files are bundled in the package. Add a video under **Settings → YarimasuneSugi** after installation.
+
+## Build and Manual Installation
 
 Requires Theos and `iPhoneOS16.5.sdk` from [theos/sdks](https://github.com/theos/sdks) (an SDK with PrivateFrameworks is needed because the preference bundle links against `Preferences.framework`). Place the SDK in `$THEOS/sdks/` (defaults to `~/theos` when `THEOS` is unset). For `arm64e`, use a [toolchain supporting the iOS 14+ arm64e ABI](https://theos.dev/docs/arm64e-deployment). `make package` inspects the built dylibs and aborts packaging if the legacy ABI (`arm64e.old`) is detected.
-
-No video files are bundled in the package. Add a video from Settings after installation.
 
 ```bash
 make clean package FINALPACKAGE=1
@@ -62,10 +69,13 @@ dpkg -i com.yyyywaiwai.yarimasunesugi_0.1.0_iphoneos-arm64.deb
 sbreload
 ```
 
+Pushing a `v<Version>` tag builds the package in GitHub Actions, attaches it to the GitHub Release, and publishes it to [yyyywaiwai Repo](https://repo.yyyywaiwai.com/).
+
 ## Project Structure
 
 | Path | Role |
 |---|---|
+| `.github/workflows/ci.yml` | GitHub Actions build and release workflow |
 | `Makefile` | Theos build configuration (rootless, `arm64` / `arm64e`, SDK 16.5, iOS 15.0 deployment target) and ABI check |
 | `control` | Debian package metadata |
 | `YarimasuneSugi.plist` | MobileSubstrate filter targeting `com.apple.springboard` |

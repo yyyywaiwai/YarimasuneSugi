@@ -70,11 +70,18 @@ iOSのホーム画面いっぱいにアプリアイコンを敷き詰め、好�
 
 BadAppleSBと同じ発動操作を使うため、`com.yyyywaiwai.badapplesb`を`Conflicts`に指定しています。BadAppleSBがインストールされている環境では、どちらか一方だけを入れてください。
 
-## ビルドとインストール
+## インストール
+
+SileoかZebraにリポジトリ`https://repo.yyyywaiwai.com/`を追加し、そこからYarimasuneSugiをインストールしてください。以降の更新もパッケージマネージャーから受け取れます。
+
+- 端末で[repo.yyyywaiwai.com](https://repo.yyyywaiwai.com/)を開き、「Sileo に追加」をタップします。Zebraを使う場合は、右の▼から「Zebra に追加」を選びます。
+- または、SileoかZebraの「ソース」タブで「+」をタップし、`https://repo.yyyywaiwai.com/`を入力します。
+
+パッケージに動画は含めていません。インストール後に「設定」アプリの「YarimasuneSugi」から動画を追加してください。
+
+## ビルドと手動インストール
 
 Theos環境と、[theos/sdks](https://github.com/theos/sdks)の`iPhoneOS16.5.sdk`（設定バンドルが`Preferences.framework`にリンクするため、PrivateFrameworksを含むSDKが必要）が必要です。SDKは`$THEOS/sdks/`に置いてください。環境変数`THEOS`が未設定のときは`~/theos`を参照します。`arm64e`には[iOS 14以降のABIに対応したツールチェーン](https://theos.dev/docs/arm64e-deployment)を使ってください。`make package`はdylibのABIを検査し、旧ABI（`arm64e.old`）を検出するとパッケージの作成を中止します。
-
-パッケージに動画は含めていません。インストール後に設定から動画を追加してください。
 
 ```bash
 make clean package FINALPACKAGE=1
@@ -87,10 +94,13 @@ dpkg -i com.yyyywaiwai.yarimasunesugi_0.1.0_iphoneos-arm64.deb
 sbreload
 ```
 
+`v<バージョン>`のタグをpushすると、GitHub Actionsがパッケージをビルドしてリリースに添付し、[yyyywaiwai Repo](https://repo.yyyywaiwai.com/)に公開します。
+
 ## ファイル構成
 
 | パス | 役割 |
 |---|---|
+| `.github/workflows/ci.yml` | GitHub Actionsでのビルドとリリースの設定 |
 | `Makefile` | Theosビルド設定（rootless・`arm64` / `arm64e`・SDK 16.5・iOS 15.0ターゲット）。ABI検査も行います |
 | `control` | Debianパッケージのメタデータ |
 | `YarimasuneSugi.plist` | フック対象（`com.apple.springboard`）のフィルタ |

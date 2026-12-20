@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
+jobs:
+  # Build, and on a tag v<Version> release the .deb and publish it to
+  # https://repo.yyyywaiwai.com/ (yyyywaiwai/yyyywaiwai-jbrepo).
+  package:
+    uses: yyyywaiwai/yyyywaiwai-jbrepo/.github/workflows/theos-package.yml@main
+    with:
+      sdk: iPhoneOS16.5.sdk
+      sdk-sha256: 5e0fd3f01266cce4ce012d4a99b38eb56578fca40d09edc81cd83dee958202fb
+    permissions:
+      contents: write
+    secrets:
+      jbrepo-token: ${{ secrets.JBREPO_DISPATCH_TOKEN }}
